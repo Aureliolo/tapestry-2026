@@ -1,0 +1,18 @@
+{
+  "threshold": 0,
+  "minLines": 5,
+  "minTokens": 50,
+  "path": [
+    "src",
+    "netlify",
+    "scripts",
+    "tests"
+  ],
+  "format": [
+    "typescript"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "gitignore": true
+}

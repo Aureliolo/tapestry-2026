@@ -1,0 +1,16 @@
+{
+  // The font is imported from style.css, which knip does not read.
+  "ignoreDependencies": ["@fontsource/cormorant-garamond"],
+  "entry": [
+    "netlify/functions/*.ts",
+    "netlify/edge-functions/*.ts",
+    "scripts/*.ts",
+    "tests/**/*.test.ts"
+  ],
+  "project": [
+    "src/**/*.ts",
+    "netlify/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

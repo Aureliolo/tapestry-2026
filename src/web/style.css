@@ -1,0 +1,452 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+
+:root {
+  --linen: #efe6d2;
+  --linen-deep: #e3d6bb;
+  --ink: #3a2a1d;
+  --ink-soft: #6b5846;
+  --madder: #8c2f27;
+  /* A whole panel (1024 by 720) fits a narrow screen: its height is 720/1024 of the width. */
+  --tile-h: min(clamp(260px, 44vh, 640px), 70.3vw);
+  --u: calc(var(--tile-h) / 720);
+  --wool: #3a1f14;
+  --woad: #3d5873;
+  --cloth: #dacdb9;
+  /* The dashed rules and vine line of the borders, as the finished tiles draw them, so the cloth looks the same before its pictures arrive. */
+  --rules:
+    repeating-linear-gradient(90deg, var(--wool) 0 calc(var(--u) * 12), transparent calc(var(--u) * 12) calc(var(--u) * 16)) 0 calc(var(--u) * 3.5) / 100% calc(var(--u) * 4) no-repeat,
+    repeating-linear-gradient(90deg, var(--woad) 0 calc(var(--u) * 9), transparent calc(var(--u) * 9) calc(var(--u) * 12)) 0 calc(var(--u) * 34.5) / 100% calc(var(--u) * 3) no-repeat,
+    repeating-linear-gradient(90deg, var(--wool) 0 calc(var(--u) * 12), transparent calc(var(--u) * 12) calc(var(--u) * 16)) 0 calc(var(--u) * 64.5) / 100% calc(var(--u) * 4) no-repeat,
+    repeating-linear-gradient(90deg, var(--wool) 0 calc(var(--u) * 12), transparent calc(var(--u) * 12) calc(var(--u) * 16)) 0 calc(var(--u) * 651.5) / 100% calc(var(--u) * 4) no-repeat,
+    repeating-linear-gradient(90deg, var(--woad) 0 calc(var(--u) * 9), transparent calc(var(--u) * 9) calc(var(--u) * 12)) 0 calc(var(--u) * 682.5) / 100% calc(var(--u) * 3) no-repeat,
+    repeating-linear-gradient(90deg, var(--wool) 0 calc(var(--u) * 12), transparent calc(var(--u) * 12) calc(var(--u) * 16)) 0 calc(var(--u) * 712.5) / 100% calc(var(--u) * 4) no-repeat;
+  --measure: 40rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--ink);
+  background: var(--linen);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1.1rem var(--gutter) 0.9rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.standfirst {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.skip {
+  margin-left: auto;
+  color: var(--madder);
+}
+
+.gallery {
+  padding-bottom: 1rem;
+}
+
+.cloth {
+  position: relative;
+  display: flex;
+  height: var(--tile-h);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  /* The empty cloth with its borders, shown until the tiles arrive. */
+  background: var(--rules), var(--cloth);
+  box-shadow: 0 0.6rem 1.6rem rgb(58 42 29 / 0.22);
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+
+.hem {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 86);
+  background: var(--rules), var(--cloth);
+}
+
+/* The tile ends in half a tree, so each end tile loses it to the hem. */
+.hem-start:not([hidden]) + .panel img {
+  margin-left: calc(var(--u) * -100);
+}
+
+.panel:has(+ .hem-end) img {
+  margin-right: calc(var(--u) * -100);
+}
+
+/* The seam stays between the two borders, so it never runs on past them. */
+.hem::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--u) * 72);
+  bottom: calc(var(--u) * 72);
+  width: 3px;
+  background: repeating-linear-gradient(180deg, var(--wool) 0 10px, transparent 10px 14px);
+}
+
+.hem-start::before {
+  left: calc(100% - 8px);
+}
+
+.hem-end::before {
+  left: 5px;
+}
+
+.cloth::-webkit-scrollbar {
+  display: none;
+}
+
+.cloth.dragging {
+  cursor: grabbing;
+}
+
+.cloth:focus-visible {
+  outline: 3px solid var(--madder);
+  outline-offset: 3px;
+}
+
+.panel {
+  flex: none;
+  height: 100%;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  -webkit-user-drag: none;
+}
+
+.panel.fresh::after,
+.panel.shared::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--madder);
+  pointer-events: none;
+}
+
+.panel.fresh::after {
+  box-shadow: inset 0 0 2.5rem rgb(140 47 39 / 0.35);
+  animation: glow 1.6s ease-in-out 3;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  min-height: 3.2rem;
+  padding: 0.9rem var(--gutter) 0;
+}
+
+.label {
+  margin: 0;
+  font-style: italic;
+}
+
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--madder);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.walk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem var(--gutter) 0;
+}
+
+.walk .quiet:disabled {
+  color: var(--ink-soft);
+  text-decoration: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+.where {
+  font-style: italic;
+}
+
+.lost {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  padding: 2rem var(--gutter) 4rem;
+}
+
+.lost a {
+  color: var(--madder);
+}
+
+.hint {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.gallery > .notice {
+  max-width: var(--measure);
+  margin: 0 var(--gutter) 0.9rem;
+}
+
+.add,
+.how {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0;
+  padding: 2.5rem var(--gutter) 1rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.thread-form label {
+  display: block;
+  font-style: italic;
+}
+
+.field {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+input,
+button[type='submit'] {
+  font: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  color: var(--ink);
+  background: #f8f2e4;
+  border: 1px solid var(--ink-soft);
+  border-radius: 2px;
+}
+
+button[type='submit'] {
+  padding: 0.6rem 1.3rem;
+  color: #f8f2e4;
+  background: var(--madder);
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+button[type='submit']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.quiet-text {
+  margin: 0.5rem 0 0;
+  font-variant-numeric: lining-nums;
+  color: var(--ink-soft);
+}
+
+.status {
+  min-height: 3.2rem;
+  font-variant-numeric: lining-nums;
+  margin: 0.75rem 0 0;
+}
+
+.notice {
+  padding: 1rem;
+  margin: 0;
+  border: 1px solid var(--ink-soft);
+  font-style: italic;
+}
+
+.progress {
+  margin-top: 1rem;
+}
+
+.needle-run {
+  width: min(100%, 15rem);
+  height: 1.5rem;
+  overflow: visible;
+}
+
+.thread {
+  fill: none;
+  stroke: var(--madder);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  animation: run-thread 1.2s linear infinite;
+}
+
+.needle {
+  fill: var(--ink);
+  animation: run-needle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes run-thread {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes run-needle {
+  to {
+    transform: translateX(216px);
+  }
+}
+
+.how p {
+  margin: 0 0 1rem;
+}
+
+.how {
+  padding-bottom: 4rem;
+}
+
+@media (width >= 60rem) {
+  :root {
+    --tile-h: min(clamp(300px, 62vh, 780px), 70.3vw);
+  }
+
+  .masthead {
+    padding-top: 1.8rem;
+    padding-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 2vw + 1.6rem, 4.2rem);
+    letter-spacing: 0.16em;
+    line-height: 1.1;
+  }
+
+  .standfirst {
+    font-size: 1.6rem;
+  }
+
+  .below {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 6vw, 6rem);
+    max-width: 96rem;
+    padding: 0 var(--gutter);
+  }
+
+  .below .add,
+  .below .how {
+    max-width: var(--measure);
+    padding-inline: 0;
+  }
+}
+
+@media (width <= 30rem) {
+  :root {
+    font-size: 1.125rem;
+  }
+
+  .field {
+    flex-direction: column;
+  }
+
+  .mouse {
+    display: none;
+  }
+
+  .masthead {
+    gap: 0.25rem 1rem;
+  }
+
+  h1 {
+    letter-spacing: 0.12em;
+  }
+
+  .standfirst {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .walk {
+    align-items: center;
+  }
+
+  .where {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .quiet:not([hidden]),
+  .skip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread,
+  .needle,
+  .panel.fresh::after {
+    animation: none;
+  }
+
+  .needle {
+    transform: translateX(108px);
+  }
+}

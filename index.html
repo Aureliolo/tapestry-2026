@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The 2026 Tapestry</title>
+    <meta name="description" content="One long cloth woven from everyone's 2026, one new moment a day." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The 2026 Tapestry" />
+    <meta property="og:title" content="The 2026 Tapestry" />
+    <meta property="og:description" content="One long cloth woven from everyone's 2026, one new moment a day." />
+    <meta property="og:image" content="/share.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The 2026 Tapestry" />
+    <meta name="twitter:description" content="One long cloth woven from everyone's 2026, one new moment a day." />
+    <meta name="twitter:image" content="/share.webp" />
+    <meta name="theme-color" content="#efe6d2" />
+    <script type="module" src="/src/web/main.ts"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1>The 2026 Tapestry</h1>
+      <p class="standfirst">Type one moment of your year and AI weaves it in as the next panel. The cloth takes one a day.</p>
+      <a id="add-link" class="skip" href="#add">Add a moment</a>
+    </header>
+    <main>
+      <section class="gallery" aria-label="The cloth">
+        <p id="shared" class="notice" hidden>Someone shared this moment with you. It is marked on the cloth.</p>
+        <p id="missing" class="notice" role="status" hidden></p>
+        <div id="cloth" class="cloth" tabindex="0" role="region" aria-label="The tapestry. Scroll sideways or use the left and right arrow keys to walk along it."></div>
+        <div class="plate">
+          <p id="label" class="label" aria-live="polite">Unrolling the cloth.</p>
+          <button id="copy" class="quiet" type="button" hidden>Copy link</button>
+          <a id="newest-link" class="quiet" href="/" hidden>Go to the newest panel</a>
+        </div>
+        <div class="walk">
+          <button id="start" class="quiet" type="button" disabled>Start</button>
+          <button id="older" class="quiet" type="button" disabled>&larr; Older</button>
+          <span id="where" class="where"></span>
+          <button id="newer" class="quiet" type="button" disabled>Newer &rarr;</button>
+          <button id="newest" class="quiet" type="button" disabled>Newest</button>
+          <span class="hint">Swipe<span class="mouse">, drag or use the arrow keys</span></span>
+        </div>
+      </section>
+      <div class="below">
+      <section id="add" class="add" aria-labelledby="add-title">
+        <h2 id="add-title">Add your moment</h2>
+        <p id="notice" class="notice" hidden></p>
+        <form id="thread-form" class="thread-form" novalidate>
+          <label for="moment">One moment of your 2026</label>
+          <div class="field">
+            <input id="moment" name="text" type="text" maxlength="140" autocomplete="off" placeholder="Walked the whole coast path" />
+            <button id="weave" type="submit">Weave it</button>
+          </div>
+          <p id="count" class="quiet-text"></p>
+          <p id="threads-left" class="quiet-text"></p>
+        </form>
+        <div id="progress" class="progress" hidden>
+          <svg class="needle-run" viewBox="0 0 240 24" aria-hidden="true" focusable="false">
+            <path class="thread" d="M4 12 H236" />
+            <path class="needle" d="M0 12 L22 9 L22 15 Z" />
+          </svg>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">How this was woven</h2>
+        <p>You type one moment and two AI models turn it into a panel. Both models run through Netlify AI Gateway. Claude Haiku reads your moment, turns away anything sexual, hateful or violent, any advert or link, and any line that names a private person, and writes the caption and a scene for the illustrator. Google's Gemini image model then draws the scene.</p>
+        <p>The cloth lives in Netlify Database, which keeps every panel in order, and in Netlify Blobs, which holds each finished picture. Netlify Functions do the weaving, and a Netlify Edge Function gives each panel's share link its own preview, with that panel's caption and picture.</p>
+        <p>The model draws only the scene. The linen, the borders, the lettering and the tree between panels are laid down by code, from each panel's place on the cloth. That is why panels woven days apart still meet, except where a panel has been taken down.</p>
+        <h3>Privacy</h3>
+        <p>We do not store what you type as you typed it. We keep the caption, a one-line description of the scene and the picture made from them. There is no account. A cookie gives your browser a random id. When you add a moment, we hash that id and your IP address with that day's own random salt. The hashes show whether your browser or IP address has already added a moment that day. They and the salt are deleted within four days, so nothing links one day to the next. Your browser also notes on this device that you added a moment today. That note never leaves it.</p>
+      </section>
+      </div>
+    </main>
+  </body>
+</html>

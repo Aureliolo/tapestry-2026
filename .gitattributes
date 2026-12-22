@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Applied migrations are checksummed byte for byte, so git must never rewrite their line endings.
+# This line must stay after the wildcard, since the later rule wins.
+netlify/database/migrations/20261212000001_create_loom.sql -text
